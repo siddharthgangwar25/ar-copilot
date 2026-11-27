@@ -93,6 +93,121 @@ export type Database = {
           },
         ];
       };
+      import_batches: {
+        Row: {
+          committed_at: string | null;
+          created_at: string;
+          created_by: string;
+          id: string;
+          organization_id: string;
+          snapshot_at: string;
+          source: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          committed_at?: string | null;
+          created_at?: string;
+          created_by: string;
+          id?: string;
+          organization_id: string;
+          snapshot_at: string;
+          source: string;
+        };
+        Update: {
+          committed_at?: string | null;
+          created_at?: string;
+          created_by?: string;
+          id?: string;
+          organization_id?: string;
+          snapshot_at?: string;
+          source?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "import_batches_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      import_rows: {
+        Row: {
+          batch_id: string;
+          currency: string;
+          customer_email: string;
+          customer_name: string;
+          disposition: string;
+          due_date: string;
+          expected_version: number | null;
+          external_id: string;
+          invoice_number: string;
+          issue_date: string;
+          line: number;
+          organization_id: string;
+          original_minor: number;
+          outstanding_minor: number;
+          reason: string | null;
+          target_customer: string | null;
+          target_invoice: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          batch_id: string;
+          currency: string;
+          customer_email: string;
+          customer_name: string;
+          disposition?: string;
+          due_date: string;
+          expected_version?: number | null;
+          external_id: string;
+          invoice_number: string;
+          issue_date: string;
+          line: number;
+          organization_id: string;
+          original_minor: number;
+          outstanding_minor: number;
+          reason?: string | null;
+          target_customer?: string | null;
+          target_invoice?: string | null;
+        };
+        Update: {
+          batch_id?: string;
+          currency?: string;
+          customer_email?: string;
+          customer_name?: string;
+          disposition?: string;
+          due_date?: string;
+          expected_version?: number | null;
+          external_id?: string;
+          invoice_number?: string;
+          issue_date?: string;
+          line?: number;
+          organization_id?: string;
+          original_minor?: number;
+          outstanding_minor?: number;
+          reason?: string | null;
+          target_customer?: string | null;
+          target_invoice?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "import_rows_organization_id_batch_id_fkey";
+            columns: ["organization_id", "batch_id"];
+            isOneToOne: false;
+            referencedRelation: "import_batches";
+            referencedColumns: ["organization_id", "id"];
+          },
+          {
+            foreignKeyName: "import_rows_organization_id_batch_id_fkey";
+            columns: ["organization_id", "batch_id"];
+            isOneToOne: false;
+            referencedRelation: "import_summaries";
+            referencedColumns: ["organization_id", "id"];
+          },
+        ];
+      };
       invoices: {
         Row: {
           created_at: string;
@@ -232,12 +347,126 @@ export type Database = {
       };
     };
     Views: {
-      [_ in never]: never;
+      import_summaries: {
+        Row: {
+          committed_at: string | null;
+          created_at: string;
+          created_by: string;
+          id: string;
+          inserted: number | null;
+          organization_id: string;
+          refreshed: number | null;
+          review: number | null;
+          snapshot_at: string;
+          source: string;
+          total: number | null;
+          unchanged: number | null;
+          updated: number | null;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "import_batches_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      invoice_register: {
+        Row: {
+          company_name: string;
+          currency: string;
+          customer_id: string;
+          days_overdue: number | null;
+          due_date: string;
+          external_invoice_id: string;
+          id: string;
+          invoice_number: string;
+          issue_date: string;
+          last_verified_at: string | null;
+          organization_id: string;
+          original_minor: string | null;
+          outstanding_minor: string | null;
+          payment_status: string;
+          primary_contact_email: string | null;
+          source: string;
+          workflow_status: string;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "invoices_organization_id_customer_id_fkey";
+            columns: ["organization_id", "customer_id"];
+            isOneToOne: false;
+            referencedRelation: "customers";
+            referencedColumns: ["organization_id", "id"];
+          },
+          {
+            foreignKeyName: "invoices_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      receivables_by_age: {
+        Row: {
+          balance_minor: string | null;
+          band: number | null;
+          currency: string;
+          invoice_count: number | null;
+          last_verified_at: string | null;
+          organization_id: string;
+          unverified_count: number | null;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "invoices_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Functions: {
+      aging_band: { Args: { days: number }; Returns: number };
+      commit_invoice_import: {
+        Args: { batch: string; org: string };
+        Returns: string;
+      };
       create_first_organization: {
         Args: { workspace_name: string };
         Returns: string;
+      };
+      plan_invoice_import: {
+        Args: { batch: string };
+        Returns: {
+          customer: string;
+          disposition: string;
+          invoice: string;
+          line: number;
+          reason: string;
+          version: number;
+        }[];
+      };
+      preview_invoice_import: {
+        Args: {
+          org: string;
+          records: Json;
+          snapshot_time: string;
+          source_name: string;
+        };
+        Returns: string;
+      };
+      receivable_age: {
+        Args: { as_of: string; due_on: string };
+        Returns: number;
       };
     };
     Enums: {

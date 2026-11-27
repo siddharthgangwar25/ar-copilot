@@ -22,7 +22,7 @@ async function membershipQuery() {
       "role, organizations!inner(id, name, timezone, default_currency, default_language)",
     )
     .eq("user_id", user.id);
-  return { query, email: user.email };
+  return { query, email: user.email, userId: user.id, client };
 }
 
 export async function listWorkspaces() {
@@ -33,10 +33,10 @@ export async function listWorkspaces() {
 }
 
 export async function getWorkspace(id: string) {
-  const { query } = await membershipQuery();
+  const { query, client, userId } = await membershipQuery();
   if (!z.uuid().safeParse(id).success) notFound();
   const { data, error } = await query.eq("organization_id", id).maybeSingle();
   if (error) throw new Error("Could not load your workspace.");
   if (!data) notFound();
-  return membership.parse(data);
+  return { ...membership.parse(data), client, userId };
 }

@@ -1,6 +1,6 @@
 # AR Copilot
 
-AR Copilot helps small B2B teams manage accounts receivable. The current application supports email sign-in, creating a first organization, and opening a workspace according to the signed-in user's membership.
+AR Copilot helps small B2B teams manage accounts receivable. Sign in to an organization, preview and commit an invoice CSV, then browse invoices and view balances and aging by currency.
 
 ## Run locally
 
@@ -46,6 +46,17 @@ Open AR Copilot, select **Open workspace**, enter a demo email, then enter the s
 Each account sees its own workspace and settings. Sign out before trying the other account. The local inbox shows messages for both fixtures, so access to it grants access to the demo accounts. The API uses port 54321 and PostgreSQL uses 54322. The public health route checks the web process independently of the database. [Supabase Studio](http://127.0.0.1:54323) · [Server health](http://127.0.0.1:3000/api/health)
 
 Stop the web server with Ctrl+C. Run `npm run db:stop` to stop Supabase and preserve its local data. Use synthetic data in this workspace.
+
+## Try an invoice import
+
+1. Open **Imports** in an empty workspace and download the example CSV. Select the file and use the default column mapping, comma delimiter, English number format and ISO dates.
+2. Keep the source identifier `csv` and enter the time the export reported its balances. For the example, use **3 November 2026 at 12:00** in your local time zone.
+3. Select **Preview import**. Check the customer, invoice, dates and amounts, then select **Commit import**. The dashboard shows **EUR 150.00** outstanding, matching the Linden Studio seed. Open **Invoices** to inspect `LS-001`.
+4. Preview the same file again with the same source and snapshot. It shows one unchanged row. For a partial payment, change the outstanding amount to `78.53` and supply a later snapshot. The next commit updates the same invoice.
+
+To try the same example in the seeded Linden Studio workspace, set the source to `demo` and map the optional `external_invoice_id` column. The preview then matches its existing invoice.
+
+For a Milestone 1 checkout, run `npm ci`, start Supabase, then run `npm run db:migrate` and `npm run db:seed` before starting Next.js. The seed adds verification times to the original synthetic balances. [Example CSV](public/examples/linden-invoices.csv) · [Import formats and reconciliation rules](docs/invoice-import.md)
 
 ## Verify a checkout
 

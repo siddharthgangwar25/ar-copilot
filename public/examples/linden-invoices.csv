@@ -1,0 +1,2 @@
+invoice_number,customer_name,customer_email,issue_date,due_date,currency,original_amount,outstanding_amount,external_invoice_id
+LS-001,Elm Works,accounts@elm.example,2026-11-01,2026-12-01,EUR,150.00,150.00,001

@@ -40,5 +40,10 @@ insert into public.invoices (id, organization_id, customer_id, source, external_
   ('40000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000002', '30000000-0000-4000-8000-000000000002', 'demo', '001', 'HC-001', '2026-11-02', '2026-12-02', 'EUR', 22500, 22500, 'open')
 on conflict (id) do nothing;
 
+-- Give the original Milestone 1 synthetic balances an explicit snapshot date.
+update public.invoices set last_verified_at = '2026-11-02 12:00:00+00', source_updated_at = '2026-11-02 12:00:00+00'
+where id in ('40000000-0000-4000-8000-000000000001', '40000000-0000-4000-8000-000000000002')
+  and source = 'demo' and version = 1 and last_verified_at is null;
+
 end;
 $seed$;

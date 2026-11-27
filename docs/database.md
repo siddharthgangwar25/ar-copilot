@@ -16,9 +16,11 @@ The first start creates the project's local database, applies versioned SQL from
 
 The app verifies the signed-in user on the server. Queries use the publishable key and that user's session. PostgreSQL permits authenticated clients to read their own membership rows. Policies on organizations, customers, invoices and audit events use those memberships to filter rows. A composite foreign key keeps each invoice and customer in the same organization.
 
-The sole application write, `create_first_organization`, uses the authenticated user ID and serializes requests for that user. It creates the organization, owner membership and audit event in a single transaction. Repeated calls return the existing membership's organization. Future financial mutations require their own authorized operations.
+The `create_first_organization` operation uses the authenticated user ID and serializes requests for that user. It creates the organization, owner membership and audit event in a single transaction. Repeated calls return the existing membership's organization.
 
-After changing the public schema, regenerate `src/lib/db/database.types.ts` with `npx supabase gen types typescript --schema public --agent no` and format the result. Monetary amounts are stored as PostgreSQL `bigint` minor units. Future API projections must preserve exact values across the JSON boundary.
+Invoice imports use separate preview and commit operations. The commit checks membership and preview ownership, locks the organization, checks invoice versions and applies the entire batch in a transaction. Workspace members can read their organization's import history. The reporting views use invoker security so reads inherit the underlying tenant policies.
+
+After changing the public schema, regenerate `src/lib/db/database.types.ts` with `npx supabase gen types typescript --schema public --agent no` and format the result. Invoice and preview queries return decimal strings for monetary values. PostgreSQL sums minor units with exact numeric arithmetic and the web application formats them with `BigInt`.
 
 ## Change the schema
 

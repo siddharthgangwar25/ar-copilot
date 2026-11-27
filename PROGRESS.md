@@ -5,9 +5,9 @@
 | Milestone                               | Status                                                    |
 | --------------------------------------- | --------------------------------------------------------- |
 | 0 · Project foundation                  | Complete                                                  |
-| 1 · Authentication and database         | Implemented and locally verified. Ready for human review. |
-| 2 · Invoice import and dashboard        | Next, pending review of Milestone 1                       |
-| 3 · Action queue and workflow engine    | Planned                                                   |
+| 1 · Authentication and database         | Complete                                                  |
+| 2 · Invoice import and dashboard        | Implemented and locally verified. Ready for human review. |
+| 3 · Action queue and workflow engine    | Next, pending review of Milestone 2                       |
 | 4 · AI communication intelligence       | Planned                                                   |
 | 5 · Drafting and approval               | Planned                                                   |
 | 6 · Pilot readiness                     | Planned                                                   |
@@ -65,9 +65,30 @@ A clean `npm ci` succeeded with the committed lockfile and reported zero known v
 
 Both demo users signed in, opened their own organization, and received a not-found page when requesting the other organization's URL. After sign-out the protected route redirected to sign-in. A new synthetic user created a workspace and returned to it as owner. The database tests also verified customer and invoice isolation, denied anonymous reads, and checked that a repeated creation request produces one audit event.
 
+## Invoice import and dashboard delivered on 2026-11-27
+
+- Workspace members can upload UTF-8 CSVs, select number and date formats, map columns and review normalized invoice rows. The preview shows row-level errors, matching conflicts and the planned changes. Only the uploader can commit a valid preview.
+- A transaction applies the accepted batch, records its receipt and writes an audit event. The organization lock, invoice versions and snapshot timestamps protect concurrent and repeated imports. Reconciliation preserves omitted invoices and existing workflow statuses.
+- Workspace overview displays outstanding and overdue balances and aging bands per currency, overdue counts, unverified counts and the latest verification time. Members can browse the paginated register and open an invoice with its customer, verified amounts and source identity.
+- CSV Parse handles quoted and multiline input. PostgreSQL computes aging from organization-local dates and aggregates the full register. Financial values cross JSON as decimal strings and are formatted using `BigInt`. Recharts receives scaled bar lengths for display. [Import guide](docs/invoice-import.md) · [Synthetic CSV](public/examples/linden-invoices.csv)
+
+## Milestone 2 verification
+
+A clean `npm ci` installed the locked dependencies and reported zero known vulnerabilities.
+
+| Check                                                       | Result                                                                                                              |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Formatting, lint, strict type checking and production build | Passed                                                                                                              |
+| Vitest                                                      | 15 tests passed, including exact currency conversion, mapping, dates, invalid rows and upload limits                |
+| pgTAP                                                       | 55 assertions passed on the upgraded database and after full migration and seed replay in a separate local database |
+| Chromium                                                    | 5 tests passed against the production build, local Auth and PostgreSQL                                              |
+
+The Linden seed and equivalent CSV produced **EUR 150.00** outstanding. Repeating the CSV preserved the invoice and its version. In the browser, a 100-row import updated one balance to EUR 78.53 and added 99 invoices at EUR 1.01, yielding **EUR 178.52**. Database tests also covered a 5,000-row commit, ambiguous matches, atomic rejection of a changed preview, partial payments, missing rows, mixed currencies and sums above JavaScript's safe integer range.
+
 ## Limitations and next review
 
 - Hosted GitHub Actions execution is pending the first push. Verification so far used a local Windows machine with Linux containers.
 - The Docker bridge requests localhost binding, but Docker Desktop reported wildcard port listeners on the test machine. Use a trusted development network. The local stack was stopped after verification.
 - Authentication was verified with local email capture. The shared development inbox can read both demo codes. Hosted email delivery and team invitations are outside this milestone.
-- Customer and invoice tables are read-only for application users. Review Milestone 1 before starting Milestone 2, invoice import and dashboard.
+- Snapshot times are supplied by the importer. Ambiguous identities and conflicting snapshots block the entire batch and require correction before a new preview. Each CSV has a 5 MB and 5,000-row limit.
+- Review Milestone 2 before starting Milestone 3, action queue and workflow engine.
