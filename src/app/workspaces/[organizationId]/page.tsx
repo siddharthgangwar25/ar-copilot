@@ -3,6 +3,8 @@ import { dashboard } from "@/services/receivables";
 import { AgingChart } from "@/features/dashboard/aging-chart";
 import { money } from "@/domain/receivables/money";
 import Link from "next/link";
+import { actionQueue } from "@/services/workflow";
+import { calendarDays } from "@/domain/prioritization/workflow";
 
 export default async function OrganizationPage({
   params,
@@ -12,7 +14,20 @@ export default async function OrganizationPage({
   const { organizationId } = await params;
   const workspace = await getWorkspace(organizationId);
   const { organizations: org, role } = workspace;
-  const { totals, lastVerified, unverified } = await dashboard(workspace);
+  const [{ totals, lastVerified, unverified }, { entries, today }] =
+    await Promise.all([dashboard(workspace), actionQueue(workspace)]);
+  const actions = entries.filter(
+    (e) =>
+      e.recommendation.lane === "followup" ||
+      e.recommendation.lane === "review",
+  );
+  const soon = entries.filter(
+    ({ invoice, recommendation }) =>
+      invoice.promised_date &&
+      recommendation.lane !== "closed" &&
+      invoice.promised_date >= today &&
+      calendarDays(today, invoice.promised_date) < 7,
+  );
   const bands = [
     "Not overdue",
     "1–30 days",
@@ -86,6 +101,37 @@ export default async function OrganizationPage({
           );
         })}
       </div>
+      <section className="mt-8 max-w-3xl rounded-lg border border-stone-200 bg-white p-5">
+        <h2 className="text-xl font-semibold">Priority actions</h2>
+        <p className="mt-2">
+          {actions.length} invoices requiring action · {soon.length} confirmed
+          promises due in the next seven days
+        </p>
+        <ol className="my-4 divide-y divide-stone-200">
+          {actions.slice(0, 5).map(({ invoice, recommendation }) => (
+            <li key={invoice.id} className="py-2">
+              <Link
+                className="text-link"
+                href={"/workspaces/" + org.id + "/invoices/" + invoice.id}
+              >
+                {invoice.invoice_number} · {invoice.company_name}
+              </Link>
+              <p>{recommendation.action}</p>
+            </li>
+          ))}
+        </ol>
+        <Link
+          className="text-link"
+          href={
+            "/workspaces/" +
+            org.id +
+            "/action-queue?lane=" +
+            (actions[0]?.recommendation.lane ?? "followup")
+          }
+        >
+          Open action queue
+        </Link>
+      </section>
       <section className="mt-10 max-w-2xl border-t-2 border-emerald-800 pt-5">
         <h2 className="text-xl font-semibold">Workspace details</h2>
         <dl className="mt-4 divide-y divide-stone-200">

@@ -6,9 +6,9 @@
 | --------------------------------------- | --------------------------------------------------------- |
 | 0 · Project foundation                  | Complete                                                  |
 | 1 · Authentication and database         | Complete                                                  |
-| 2 · Invoice import and dashboard        | Implemented and locally verified. Ready for human review. |
-| 3 · Action queue and workflow engine    | Next, pending review of Milestone 2                       |
-| 4 · AI communication intelligence       | Planned                                                   |
+| 2 · Invoice import and dashboard        | Complete                                                  |
+| 3 · Action queue and workflow engine    | Implemented and locally verified. Ready for human review. |
+| 4 · AI communication intelligence       | Next, pending review of Milestone 3                       |
 | 5 · Drafting and approval               | Planned                                                   |
 | 6 · Pilot readiness                     | Planned                                                   |
 | 7 · First integrations and monetization | Gated on pilot feedback                                   |
@@ -85,10 +85,29 @@ A clean `npm ci` installed the locked dependencies and reported zero known vulne
 
 The Linden seed and equivalent CSV produced **EUR 150.00** outstanding. Repeating the CSV preserved the invoice and its version. In the browser, a 100-row import updated one balance to EUR 78.53 and added 99 invoices at EUR 1.01, yielding **EUR 178.52**. Database tests also covered a 5,000-row commit, ambiguous matches, atomic rejection of a changed preview, partial payments, missing rows, mixed currencies and sums above JavaScript's safe integer range.
 
+## Action queue and workflow engine delivered on 2026-11-27
+
+- Members see ranked follow-ups, human-review items, waiting invoices and closed invoices. The dashboard shows the five highest-priority actions, the actionable count and confirmed promises due in the next seven days. Every recommendation has a reason.
+- The deterministic engine evaluates payment status, balance freshness, recipient identity, confirmed promises, disputes, other blockers, snoozes and recorded contact against one organization-local calendar day. Review issues stay visible while follow-up is on hold. [Workflow rules and policy defaults](docs/action-queue.md)
+- Members can record or cancel one full-balance promise, open and resolve independent blockers, snooze or resume an invoice, log an externally sent follow-up and confirm a verified full payment. Claimed payments require verification. Both CSV reconciliation and manual settlement close the workflow and retire active holds.
+- The invoice version, row lock and request identifier protect concurrent writes and retries. Workflow changes, invoice activity and audit entries commit together. Existing invoices receive an opening timeline entry. Pre-existing holds without details require explicit review.
+
+## Milestone 3 verification
+
+| Check                                                                           | Result                                                                                                                  |
+| ------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Formatting, lint, route type generation, strict TypeScript and production build | Passed                                                                                                                  |
+| Vitest                                                                          | 41 passed, including date boundaries, hold precedence, currency weights, score cap, stale balances, and missed promises |
+| pgTAP                                                                           | 92 assertions passed on the upgraded database and after a clean migration and seed replay                               |
+| Chromium                                                                        | 6 passed against local Auth, PostgreSQL and the production build                                                        |
+
+The browser test imported a verified overdue invoice, found it by customer, confirmed and cancelled a promise, snoozed and resumed follow-up, resolved a dispute, and checked that a missed promise generated a different recommendation. Explicit payment verification moved the invoice to Closed and recorded the receipt in its timeline.
+
 ## Limitations and next review
 
-- Hosted GitHub Actions execution is pending the first push. Verification so far used a local Windows machine with Linux containers.
+- Hosted CI passed for Milestone 2. Milestone 3 verification used the local Windows development environment, Linux containers and a separate clean database. [Milestone 2 CI run](https://github.com/siddharthgangwar25/ar-copilot/actions/runs/46037534801)
 - The Docker bridge requests localhost binding, but Docker Desktop reported wildcard port listeners on the test machine. Use a trusted development network. The local stack was stopped after verification.
 - Authentication was verified with local email capture. The shared development inbox can read both demo codes. Hosted email delivery and team invitations are outside this milestone.
 - Snapshot times are supplied by the importer. Ambiguous identities and conflicting snapshots block the entire batch and require correction before a new preview. Each CSV has a 5 MB and 5,000-row limit.
-- Review Milestone 2 before starting Milestone 3, action queue and workflow engine.
+- The queue ranks all workspace invoices on the server when loaded. Large-register performance has not been benchmarked. Freshness and cooldown default to seven calendar days. A member records commitments, blockers and contact manually. Installment schedules require human review.
+- Review Milestone 3 before starting Milestone 4, AI communication intelligence.

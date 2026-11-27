@@ -19,6 +19,9 @@ export default async function OrganizationLayout({
         <Link className="text-link" href={base}>
           Overview
         </Link>
+        <Link className="text-link" href={base + "/action-queue"}>
+          Action queue
+        </Link>
         <Link className="text-link" href={base + "/invoices"}>
           Invoices
         </Link>

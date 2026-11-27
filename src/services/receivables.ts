@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import type { getWorkspace } from "./workspaces";
+import { workflowInvoice } from "@/domain/prioritization/workflow";
 
 export type Workspace = Awaited<ReturnType<typeof getWorkspace>>;
 export const pageSize = 50;
@@ -48,14 +49,14 @@ export async function listInvoices(workspace: Workspace, page: number) {
 export async function getInvoice(workspace: Workspace, id: string) {
   if (!z.uuid().safeParse(id).success) notFound();
   const { data, error } = await workspace.client
-    .from("invoice_register")
+    .from("invoice_workflow")
     .select("*")
     .eq("organization_id", workspace.organizations.id)
     .eq("id", id)
     .maybeSingle();
   if (error) throw new Error("Could not load the invoice.");
   if (!data) notFound();
-  return invoice.parse(data);
+  return invoice.extend(workflowInvoice.shape).parse(data);
 }
 
 const bucket = z.object({

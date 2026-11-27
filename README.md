@@ -58,6 +58,12 @@ To try the same example in the seeded Linden Studio workspace, set the source to
 
 For a Milestone 1 checkout, run `npm ci`, start Supabase, then run `npm run db:migrate` and `npm run db:seed` before starting Next.js. The seed adds verification times to the original synthetic balances. [Example CSV](public/examples/linden-invoices.csv) · [Import formats and reconciliation rules](docs/invoice-import.md)
 
+## Try the action queue
+
+For an existing Milestone 2 checkout, start Supabase and run `npm run db:migrate` before starting the app. Open **Action queue** and select **Human review** to see which existing invoices need a fresh balance or a customer contact.
+
+To try an eligible follow-up, import a synthetic overdue invoice with a current snapshot and a valid customer email in an empty workspace. Open the invoice from **Follow-ups**, confirm a full-balance promise for tomorrow and check **Waiting**. Record a dispute to see it in **Human review**. The invoice history records each change. [Workflow and priority rules](docs/action-queue.md)
+
 ## Verify a checkout
 
 ```sh
