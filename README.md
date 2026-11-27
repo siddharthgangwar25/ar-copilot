@@ -1,6 +1,6 @@
 # AR Copilot
 
-AR Copilot helps small B2B teams manage accounts receivable. Milestone 0 provides a local web application, a PostgreSQL development environment and automated checks. The home page and its server health link are the two application routes.
+AR Copilot helps small B2B teams manage accounts receivable. The current application supports email sign-in, creating a first organization, and opening a workspace according to the signed-in user's membership.
 
 ## Run locally
 
@@ -13,7 +13,7 @@ npm ci
 cp .env.example .env.local
 ```
 
-In PowerShell, use `Copy-Item .env.example .env.local` for the copy step. The template works as supplied. The web app and its tests require no keys.
+In PowerShell, use `Copy-Item .env.example .env.local` for the copy step. Keep an existing `.env.local` when upgrading.
 
 Create the project's Docker network once per Docker engine. The bridge requests loopback binding. On the tested Windows Docker Desktop installation, Docker still reported wildcard listeners. Run this development stack on a trusted local network and stop it when finished.
 
@@ -21,14 +21,29 @@ Create the project's Docker network once per Docker engine. The bridge requests 
 npm run db:network
 ```
 
-Start the stack and the development server.
+Start the stack. For an upgrade from Milestone 0, stop any running project stack first with `npm run db:stop` so the updated local Auth configuration takes effect. The migration and seed commands also work on an existing local database and preserve its data.
 
 ```sh
 npm run db:start
+npm run db:migrate
+npm run db:seed
+npx supabase status
+```
+
+Copy the **Publishable** key (`sb_publishable_…`) from the status output into `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local`. The URL in the template points to the local API. Start the app after saving the file.
+
+```sh
 npm run dev
 ```
 
-Open [AR Copilot](http://127.0.0.1:3000) and select **View server health**. A running web server returns HTTP 200 and `{"status":"ok"}`. The web process can also run independently of Docker. Inspect the local database in [Supabase Studio](http://127.0.0.1:54323). The local API uses port 54321, PostgreSQL uses 54322 and the development mail inbox uses 54324.
+Open AR Copilot, select **Open workspace**, enter a demo email, then enter the six-digit code from the newest message for that address in the local inbox. Codes expire after ten minutes. A new synthetic email can sign in and create its first organization. [AR Copilot](http://127.0.0.1:3000) · [Local inbox](http://127.0.0.1:54324)
+
+| Demo email            | Workspace         |
+| --------------------- | ----------------- |
+| `lena@linden.example` | Linden Studio     |
+| `sam@harbor.example`  | Harbor Consulting |
+
+Each account sees its own workspace and settings. Sign out before trying the other account. The local inbox shows messages for both fixtures, so access to it grants access to the demo accounts. The API uses port 54321 and PostgreSQL uses 54322. The public health route checks the web process independently of the database. [Supabase Studio](http://127.0.0.1:54323) · [Server health](http://127.0.0.1:3000/api/health)
 
 Stop the web server with Ctrl+C. Run `npm run db:stop` to stop Supabase and preserve its local data. Use synthetic data in this workspace.
 
@@ -46,7 +61,7 @@ npm run db:config
 npm run test:db
 ```
 
-Vitest runs unit and application integration tests. The Chromium smoke test starts the production build on port 3100 and follows the home page's health link. Build before running it and leave port 3100 free. On Linux, `npx playwright install --with-deps chromium` also installs browser system packages. The database tests require the local stack started above.
+Vitest runs the unit suite. The Chromium tests start the production build on port 3100, sign in through local Mailpit, check both demo users' access, and create one synthetic user and organization per run. Build first and leave port 3100 free. On Linux, `npx playwright install --with-deps chromium` also installs browser system packages. Browser and pgTAP tests require the seeded local stack.
 
 Use `npm run format` to format source files. To preview the production build interactively, stop the dev server, run `npm run build`, then `npm start`. GitHub Actions runs the checks on pushes and pull requests and replays migrations against the runner's disposable database.
 

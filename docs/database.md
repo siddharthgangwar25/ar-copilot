@@ -10,7 +10,15 @@ npm run db:start
 npx supabase migration list
 ```
 
-The first start creates the project's local database, applies versioned SQL from `supabase/migrations/` in timestamp order and runs `supabase/seed.sql`. The foundation migration restricts schema creation privileges for API clients. The seed file is empty of data until the organization schema exists. If needed for later client development, find the local publishable key with `npx supabase status`. Keep generated credentials in ignored local files.
+The first start creates the project's local database, applies versioned SQL from `supabase/migrations/` in timestamp order and runs `supabase/seed.sql`. To upgrade an existing local database, run `npm run db:migrate` then `npm run db:seed`. The seed runs atomically and preserves existing rows on replay. Each demo account has a separate organization, customer and invoice.
+
+## Organization access
+
+The app verifies the signed-in user on the server. Queries use the publishable key and that user's session. PostgreSQL permits authenticated clients to read their own membership rows. Policies on organizations, customers, invoices and audit events use those memberships to filter rows. A composite foreign key keeps each invoice and customer in the same organization.
+
+The sole application write, `create_first_organization`, uses the authenticated user ID and serializes requests for that user. It creates the organization, owner membership and audit event in a single transaction. Repeated calls return the existing membership's organization. Future financial mutations require their own authorized operations.
+
+After changing the public schema, regenerate `src/lib/db/database.types.ts` with `npx supabase gen types typescript --schema public --agent no` and format the result. Monetary amounts are stored as PostgreSQL `bigint` minor units. Future API projections must preserve exact values across the JSON boundary.
 
 ## Change the schema
 

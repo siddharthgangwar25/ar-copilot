@@ -21,13 +21,17 @@
     "db:stop": "supabase stop --network-id ar-copilot-local",
     "db:config": "supabase config validate",
     "db:migrate": "supabase migration up",
+    "db:seed": "supabase db query --file supabase/seed.sql",
     "db:reset": "supabase db reset --network-id ar-copilot-local",
     "test:db": "supabase test db --network-id ar-copilot-local"
   },
   "dependencies": {
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.119.2",
     "next": "16.4.6",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.0",

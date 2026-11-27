@@ -28,6 +28,24 @@ port = 54323
 enabled = true
 site_url = "http://127.0.0.1:3000"
 
+[auth.email]
+enable_confirmations = true
+max_frequency = "30s"
+otp_length = 6
+otp_expiry = 600
+
+[auth.rate_limit]
+email_sent = 60
+token_verifications = 30
+
+[auth.email.template.magic_link]
+subject = "Your AR Copilot sign-in code"
+content_path = "./supabase/templates/sign-in.html"
+
+[auth.email.template.confirmation]
+subject = "Your AR Copilot sign-in code"
+content_path = "./supabase/templates/sign-in.html"
+
 [local_smtp]
 enabled = true
 port = 54324

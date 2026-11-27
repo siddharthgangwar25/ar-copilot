@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function Home() {
   return (
     <main className="mx-auto max-w-3xl px-6 py-20 sm:py-32">
@@ -6,14 +8,16 @@ export default function Home() {
           AR Copilot
         </h1>
         <p className="mt-4 text-lg text-slate-700">
-          The local development server is running.
+          Your organization’s accounts receivable workspace.
         </p>
-        <a
-          href="/api/health"
-          className="mt-8 inline-block rounded-sm font-medium text-emerald-800 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4"
-        >
-          View server health
-        </a>
+        <div className="mt-8 flex flex-wrap items-center gap-6">
+          <Link href="/workspaces" className="primary">
+            Open workspace
+          </Link>
+          <a href="/api/health" className="text-link">
+            View server health
+          </a>
+        </div>
       </div>
     </main>
   );
