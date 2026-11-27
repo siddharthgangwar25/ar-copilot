@@ -1,0 +1,49 @@
+{
+  "name": "ar-copilot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.15.0 <25"
+  },
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1",
+    "build": "next build",
+    "start": "next start --hostname 127.0.0.1",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "next typegen && tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "db:network": "docker network create --opt com.docker.network.bridge.host_binding_ipv4=127.0.0.1 ar-copilot-local",
+    "db:start": "supabase start --network-id ar-copilot-local",
+    "db:stop": "supabase stop --network-id ar-copilot-local",
+    "db:config": "supabase config validate",
+    "db:migrate": "supabase migration up",
+    "db:reset": "supabase db reset --network-id ar-copilot-local",
+    "test:db": "supabase test db --network-id ar-copilot-local"
+  },
+  "dependencies": {
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@next/eslint-plugin-next": "16.4.6",
+    "@playwright/test": "1.65.1",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "24.19.4",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "eslint": "10.15.0",
+    "postcss": "8.5.34",
+    "prettier": "3.10.1",
+    "supabase": "3.4.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "~6.0.0",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  }
+}
