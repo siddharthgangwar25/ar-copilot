@@ -7,9 +7,9 @@
 | 0 · Project foundation                  | Complete                                                  |
 | 1 · Authentication and database         | Complete                                                  |
 | 2 · Invoice import and dashboard        | Complete                                                  |
-| 3 · Action queue and workflow engine    | Implemented and locally verified. Ready for human review. |
-| 4 · AI communication intelligence       | Next, pending review of Milestone 3                       |
-| 5 · Drafting and approval               | Planned                                                   |
+| 3 · Action queue and workflow engine    | Complete                                                  |
+| 4 · AI communication intelligence       | Implemented and locally verified. Ready for human review. |
+| 5 · Drafting and approval               | Next, pending review of Milestone 4                       |
 | 6 · Pilot readiness                     | Planned                                                   |
 | 7 · First integrations and monetization | Gated on pilot feedback                                   |
 
@@ -103,6 +103,24 @@ The Linden seed and equivalent CSV produced **EUR 150.00** outstanding. Repeatin
 
 The browser test imported a verified overdue invoice, found it by customer, confirmed and cancelled a promise, snoozed and resumed follow-up, resolved a dispute, and checked that a missed promise generated a different recommendation. Explicit payment verification moved the invoice to Closed and recorded the receipt in its timeline.
 
+## Communication intelligence delivered on 2026-11-29
+
+- Members can paste an English or German email on an invoice, inspect the original text and evidence, and confirm, correct or dismiss a suggested workflow update. Pending inbound replies suppress routine reminders until reviewed. Claimed payments require independent verification.
+- A provider-independent extraction interface supports the local mock and an opt-in OpenAI adapter. Zod validates output, quoted evidence must exist in the source, and deterministic checks govern dates, currencies and exact amounts. Failed extraction routes the original email to human review. [Setup, limits and evaluation](docs/communication-review.md)
+- Tenant-aware foreign keys, row-level security, a server-only result writer and version checks protect the review. Confirmation atomically links the message to the resulting promise or blocker. Daily quotas and reservation IDs bound provider requests.
+
+## Milestone 4 verification
+
+| Check                                                                            | Result                                                                                     |
+| -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Formatting, lint, strict TypeScript, Supabase configuration and production build | Passed                                                                                     |
+| Vitest                                                                           | 65 tests passed                                                                            |
+| pgTAP                                                                            | 125 assertions passed on the upgraded database and after a clean migration and seed replay |
+| Chromium                                                                         | 7 end-to-end tests passed against local Auth and PostgreSQL                                |
+| Bilingual mock evaluation                                                        | 3 checks passed across 159 labeled synthetic messages                                      |
+
+On the 72 held-out messages, the mock achieved classification macro F1 of 1.00, matched all 9 labeled dates, grounded 72 of 72 evidence quotes, and routed all 62 required reviews. It produced zero false clear promises. The browser test confirmed a German promise, dismissed an ambiguous English reply and preserved the invoice balance after a claim of payment. The optional external adapter was exercised with simulated HTTP responses. Paid API usage was zero.
+
 ## Limitations and next review
 
 - Hosted CI passed for Milestone 2. Milestone 3 verification used the local Windows development environment, Linux containers and a separate clean database. [Milestone 2 CI run](https://github.com/siddharthgangwar25/ar-copilot/actions/runs/46037534801)
@@ -110,4 +128,5 @@ The browser test imported a verified overdue invoice, found it by customer, conf
 - Authentication was verified with local email capture. The shared development inbox can read both demo codes. Hosted email delivery and team invitations are outside this milestone.
 - Snapshot times are supplied by the importer. Ambiguous identities and conflicting snapshots block the entire batch and require correction before a new preview. Each CSV has a 5 MB and 5,000-row limit.
 - The queue ranks all workspace invoices on the server when loaded. Large-register performance has not been benchmarked. Freshness and cooldown default to seven calendar days. A member records commitments, blockers and contact manually. Installment schedules require human review.
-- Review Milestone 3 before starting Milestone 4, AI communication intelligence.
+- Mock extraction supports a limited bilingual vocabulary. Live provider behavior and production accuracy remain unverified. Milestone 4 checks were run locally.
+- Review Milestone 4 before starting Milestone 5, drafting and approval.

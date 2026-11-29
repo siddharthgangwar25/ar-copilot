@@ -40,6 +40,7 @@ export const workflowInvoice = z.object({
       description: z.string(),
     }),
   ),
+  pending_reply: z.boolean().optional(),
 });
 export type WorkflowInvoice = z.infer<typeof workflowInvoice>;
 
@@ -197,6 +198,13 @@ export function recommend(
       90,
     );
   }
+  if (row.pending_reply)
+    return result(
+      "review",
+      "Review incoming email",
+      "A customer reply is awaiting a reviewed decision.",
+      92,
+    );
   const balanceIssue = balanceReviewReason(
     row,
     today,

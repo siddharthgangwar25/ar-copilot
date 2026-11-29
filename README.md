@@ -30,7 +30,7 @@ npm run db:seed
 npx supabase status
 ```
 
-Copy the **Publishable** key (`sb_publishable_…`) from the status output into `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local`. The URL in the template points to the local API. Start the app after saving the file.
+Copy the local **Publishable** key (`sb_publishable_…`) into `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and the local **Secret** key (`sb_secret_…`) into `SUPABASE_SECRET_KEY` in the ignored `.env.local`. The Next.js server uses the secret only to store validated analysis results. Keep `AR_AI_PROVIDER=mock` for local development. Restart Next.js after changing the environment file.
 
 ```sh
 npm run dev
@@ -64,6 +64,12 @@ For an existing Milestone 2 checkout, start Supabase and run `npm run db:migrate
 
 To try an eligible follow-up, import a synthetic overdue invoice with a current snapshot and a valid customer email in an empty workspace. Open the invoice from **Follow-ups**, confirm a full-balance promise for tomorrow and check **Waiting**. Record a dispute to see it in **Human review**. The invoice history records each change. [Workflow and priority rules](docs/action-queue.md)
 
+## Try an email review
+
+On an open invoice with a recently verified balance, select **Record or review email**. Paste `Wir zahlen morgen.`, enter a recent message time, choose **From customer** and **German**, then select **Analyze email**. Inspect the quoted evidence and proposed date. The invoice stays in human review until a member saves a decision. Choose **Confirm full-balance promise**, enter a reviewer note, and save. The invoice should now be waiting on that promise.
+
+Try `Hopefully we will pay next week.` to see an ambiguous suggestion. A member can record a clarification issue or dismiss it. A claimed payment creates a verification issue when confirmed by the reviewer. [Communication review and evaluation](docs/communication-review.md)
+
 ## Verify a checkout
 
 ```sh
@@ -71,6 +77,7 @@ npm run format:check
 npm run lint
 npm run typecheck
 npm test
+npm run eval
 npm run build
 npx playwright install chromium
 npm run test:e2e

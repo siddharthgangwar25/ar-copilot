@@ -15,6 +15,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
+    "eval": "vitest run --config evals/vitest.config.ts",
     "test:e2e": "playwright test",
     "db:network": "docker network create --opt com.docker.network.bridge.host_binding_ipv4=127.0.0.1 ar-copilot-local",
     "db:start": "supabase start --network-id ar-copilot-local",

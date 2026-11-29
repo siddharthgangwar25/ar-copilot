@@ -16,6 +16,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   use: { baseURL, browserName: "chromium", trace: "retain-on-failure" },
   webServer: {
+    env: { AR_AI_PROVIDER: "mock" },
     command: "npm run start -- --port 3100",
     url: baseURL,
     reuseExistingServer: false,

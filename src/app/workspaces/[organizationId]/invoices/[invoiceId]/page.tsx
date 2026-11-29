@@ -13,6 +13,8 @@ import { invoiceActivity, dateTime } from "@/services/workflow";
 import { WorkflowForm } from "@/features/action-queue/workflow-form";
 import { PageLinks } from "@/components/page-links";
 import { randomUUID } from "node:crypto";
+import Link from "next/link";
+import { communicationList } from "@/services/communications";
 
 export default async function InvoiceDetail({
   params,
@@ -28,7 +30,17 @@ export default async function InvoiceDetail({
   const today = localDay(new Date(), timezone);
   const recommendation = recommend(row, today, timezone);
   const page = pageNumber((await searchParams).page);
-  const history = await invoiceActivity(workspace, invoiceId, page);
+  const [history, communications] = await Promise.all([
+    invoiceActivity(workspace, invoiceId, page),
+    communicationList(workspace, invoiceId, 1, 1),
+  ]);
+  const mailPath =
+    "/workspaces/" +
+    organizationId +
+    "/invoices/" +
+    invoiceId +
+    "/communications";
+  const latest = communications.rows[0];
   const fields = {
     Customer: row.company_name,
     Contact: row.primary_contact_email ?? "Unavailable",
@@ -97,6 +109,23 @@ export default async function InvoiceDetail({
               canPromise={!balanceReviewReason(row, today, timezone)}
             />
           )}
+      </section>
+      <section className="mt-8 max-w-2xl">
+        <h2 className="text-xl font-semibold">Communications</h2>
+        {latest && (
+          <p className="mt-2">
+            <Link
+              className="text-link"
+              href={mailPath + "/" + latest.communication_id}
+            >
+              Latest email review
+            </Link>{" "}
+            · {latest.state} · {latest.result?.summary ?? "Awaiting analysis"}
+          </p>
+        )}
+        <Link className="text-link mt-2 inline-block" href={mailPath}>
+          Record or review email
+        </Link>
       </section>
       <section className="mt-8 max-w-2xl">
         <h2 className="text-xl font-semibold">Activity history</h2>

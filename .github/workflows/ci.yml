@@ -7,6 +7,7 @@ permissions:
 
 env:
   NEXT_TELEMETRY_DISABLED: "1"
+  AR_AI_PROVIDER: mock
 
 jobs:
   verify:
@@ -23,6 +24,7 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - run: npm run eval
       - run: npm run db:config
       - run: npm run db:network
       - run: npm run db:start > /dev/null
@@ -32,6 +34,7 @@ jobs:
         run: |
           echo "NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321" >> "$GITHUB_ENV"
           npx supabase status -o json --agent no | jq -er '"NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=" + (.PUBLISHABLE_KEY | select(startswith("sb_publishable_")))' >> "$GITHUB_ENV"
+          npx supabase status -o json --agent no | jq -er '"SUPABASE_SECRET_KEY=" + (.SECRET_KEY | select(startswith("sb_secret_")))' >> "$GITHUB_ENV"
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
